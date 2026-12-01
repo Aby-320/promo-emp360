@@ -16,7 +16,7 @@ export interface Props {
 const {
   label = 'Toggle between Dark and Light mode',
   class:
-    className = 'text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center',
+    className = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2.5 text-muted transition hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   iconClass = 'w-6 h-6',
   iconName = 'tabler:moon',
   iconNameDark = 'tabler:sun',
@@ -27,7 +27,7 @@ const {
   !(UI.theme && UI.theme.endsWith(':only')) && (
     <aw-theme-toggle>
       <button type="button" class={className} aria-label={label} data-aw-toggle-color-scheme>
-        <span class:list={['relative block', iconClass]}>
+        <span aria-hidden="true" class:list={['relative block', iconClass]}>
           <Icon
             name={iconName}
             class="absolute inset-0 h-full w-full transition-[opacity,transform] duration-200 motion-reduce:transition-none [html.dark_&]:-rotate-90 [html.dark_&]:scale-0 [html.dark_&]:opacity-0"

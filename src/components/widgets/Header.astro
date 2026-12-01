@@ -87,15 +87,16 @@ const persistKey = `header-${Array.from(
         },
       ]}
     >
-      <div class:list={[{ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex justify-between']}>
-        <a class="flex items-center" href={getHomePermalink()}>
+      <div class:list={[{ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex items-center justify-between']}>
+        <a class="flex items-center" href={getHomePermalink()} aria-label="Employee360 home">
           <Logo />
         </a>
         <div class="flex items-center lg:hidden">
-          <ToggleMenu />
+          <ToggleMenu label="Toggle primary navigation" controlsId={`${id}-navigation`} />
         </div>
       </div>
       <nav
+        id={`${id}-navigation`}
         class="items-center w-full lg:w-auto hidden lg:flex lg:mx-5 text-default overflow-y-auto overflow-x-hidden lg:overflow-visible lg:justify-self-center"
         aria-label="Main navigation"
       >
@@ -109,7 +110,7 @@ const persistKey = `header-${Array.from(
                   <>
                     <button
                       type="button"
-                      class="hover:text-link dark:hover:text-white px-4 py-3 flex items-center whitespace-nowrap"
+                      class="hover:text-link px-4 py-3 flex items-center whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {text}{' '}
                       <Icon
@@ -117,12 +118,12 @@ const persistKey = `header-${Array.from(
                         class="w-3.5 h-3.5 ml-0.5 rtl:ml-0 rtl:mr-0.5 hidden lg:inline"
                       />
                     </button>
-                    <ul class="dropdown-menu lg:backdrop-blur-md dark:lg:bg-slate-900 dark:lg:border dark:lg:border-slate-700/50 rounded lg:absolute pl-4 lg:pl-0 lg:hidden font-medium lg:bg-white/90 lg:min-w-[200px] drop-shadow-xl">
+                    <ul class="dropdown-menu rounded-lg lg:absolute pl-4 lg:pl-0 lg:hidden font-medium lg:min-w-[200px] lg:shadow-lg">
                       {links.map(({ text: text2, href: href2 }) => (
                         <li>
                           <a
                             class:list={[
-                              'first:rounded-t last:rounded-b lg:hover:bg-gray-100 hover:text-link dark:hover:text-white dark:hover:bg-gray-700 py-2 px-5 block whitespace-nowrap',
+                              'first:rounded-t last:rounded-b hover:text-link focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary py-2 px-5 block whitespace-nowrap',
                               { 'aw-link-active': isActive(href2) },
                             ]}
                             href={href2}
@@ -136,7 +137,7 @@ const persistKey = `header-${Array.from(
                 ) : (
                   <a
                     class:list={[
-                      'hover:text-link dark:hover:text-white px-4 py-3 flex items-center whitespace-nowrap',
+                      'hover:text-link px-4 py-3 flex items-center whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                       { 'aw-link-active': isActive(href) },
                     ]}
                     href={href}
@@ -161,7 +162,7 @@ const persistKey = `header-${Array.from(
             {
               showRssFeed && (
                 <a
-                  class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center"
+                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2.5 text-muted hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   aria-label="RSS Feed"
                   href={getAsset('/rss.xml')}
                 >
@@ -196,6 +197,7 @@ const persistKey = `header-${Array.from(
 <script>
   class AwHeader extends HTMLElement {
     private onScroll?: () => void;
+    private onKeyDown?: (event: KeyboardEvent) => void;
     private mql?: MediaQueryList;
     private onMqlChange?: () => void;
     private onPageLoad = () => {
@@ -204,10 +206,10 @@ const persistKey = `header-${Array.from(
     };
 
     connectedCallback() {
-      const header = this.querySelector<HTMLElement>('#header');
+      const header = this.querySelector<HTMLElement>('header');
       const toggle = this.querySelector<HTMLElement>('[data-aw-toggle-menu]');
-      const nav = this.querySelector<HTMLElement>('#header nav');
-      const lastChild = this.querySelector<HTMLElement>('#header > div > div:last-child');
+      const nav = header?.querySelector<HTMLElement>('nav');
+      const lastChild = header?.querySelector<HTMLElement>(':scope > div > div:last-child');
 
       // The header persists across view transitions (transition:persist), so
       // the server-rendered `aw-link-active` class would go stale. Re-compute it
@@ -223,6 +225,14 @@ const persistKey = `header-${Array.from(
         nav?.classList.add('hidden');
         lastChild?.classList.add('hidden');
       };
+
+      this.onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+          closeMenu();
+          toggle.focus();
+        }
+      };
+      this.addEventListener('keydown', this.onKeyDown);
 
       // Mobile menu toggle.
       toggle?.addEventListener('click', () => {
@@ -279,6 +289,7 @@ const persistKey = `header-${Array.from(
       if (this.onScroll) document.removeEventListener('scroll', this.onScroll);
       if (this.mql && this.onMqlChange) this.mql.removeEventListener('change', this.onMqlChange);
       document.removeEventListener('astro:page-load', this.onPageLoad);
+      if (this.onKeyDown) this.removeEventListener('keydown', this.onKeyDown);
     }
 
     // With `transition:persist` the header (and its focus) survives client-side

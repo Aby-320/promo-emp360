@@ -17,6 +17,10 @@
   --color-default: var(--aw-color-text-default);
   --color-muted: var(--aw-color-text-muted);
   --color-link: var(--aw-color-link, var(--aw-color-primary));
+  --color-button-primary: var(--aw-color-button-primary, var(--aw-color-accent));
+  --color-surface: var(--aw-color-surface);
+  --color-surface-elevated: var(--aw-color-surface-elevated);
+  --color-border: var(--aw-color-border);
 
   --font-sans:
     var(--aw-font-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -55,11 +59,11 @@
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-full border-gray-400 border bg-transparent font-medium text-center text-base text-page leading-snug transition py-3.5 px-6 md:px-8 ease-in duration-200 focus:ring-blue-500 focus:ring-offset-blue-200 focus:ring-2 focus:ring-offset-2 hover:bg-gray-100 hover:border-gray-600 dark:text-slate-300 dark:border-slate-500 dark:hover:bg-slate-800 dark:hover:border-slate-800 cursor-pointer;
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-transparent px-6 py-3.5 text-center text-base font-medium leading-snug text-page transition duration-200 ease-in hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-8 cursor-pointer;
 }
 
 @utility btn-primary {
-  @apply btn font-semibold bg-primary text-white border-primary hover:bg-secondary hover:border-secondary hover:text-white dark:text-white dark:bg-primary dark:border-primary dark:hover:border-secondary dark:hover:bg-secondary;
+  @apply btn border-button-primary bg-button-primary font-semibold text-slate-950 hover:border-secondary hover:bg-secondary hover:text-slate-950;
 }
 
 @utility btn-secondary {
@@ -67,7 +71,15 @@
 }
 
 @utility btn-tertiary {
-  @apply btn border-none shadow-none text-muted hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  @apply btn border-transparent shadow-none text-muted hover:text-heading;
+}
+
+.skip-link {
+  @apply sr-only;
+}
+
+.skip-link:focus {
+  @apply not-sr-only fixed left-4 top-4 z-[100] rounded-lg bg-surface px-4 py-3 font-semibold text-heading shadow-lg outline-2 outline-offset-2 outline-primary;
 }
 
 /* Sticky header: solid page background on phones, translucent page background with blur on desktop. */
@@ -92,13 +104,30 @@
   left: 0;
   right: 0;
   bottom: 70px !important;
-  padding: 0 5px;
+  padding: 0 1rem;
+  background-color: var(--aw-color-bg-page);
 }
 
 .dropdown:focus .dropdown-menu,
 .dropdown:focus-within .dropdown-menu,
 .dropdown:hover .dropdown-menu {
   display: block;
+}
+
+.dropdown-menu {
+  background-color: var(--aw-color-surface);
+  border: 1px solid var(--aw-color-border);
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu a:focus-visible {
+  background-color: var(--aw-color-surface-elevated);
+}
+
+#header :is(a, button):focus-visible,
+footer :is(a, button):focus-visible {
+  outline: 2px solid var(--aw-color-primary);
+  outline-offset: 3px;
 }
 
 [astro-icon].icon-light > * {
